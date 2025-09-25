@@ -1,9 +1,16 @@
 const express = require('express')
-const port = process.env.port || 7789
+require('./config/database')
+const PORT = process.env.PORT || 7789
 const app = express()
+app.use(express.json())
 
+const userRouter = require('./router/userRouter')
+app.use(userRouter)
 
-app.listen(port, ()=>{
-  console.log(`My server is running on port:${port}`);
-  
+app.use((error, req, res, next) => {
+  return res.status(error.status || 500).json(error.message || 'Something went wrong')
+})
+
+app.listen(PORT, () => {
+  console.log(`My server is running on port: ${PORT}`)
 })
