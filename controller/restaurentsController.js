@@ -1,4 +1,5 @@
 const restaurentsModel = require('../model/restaurentsModel')
+const cloudinary =  require('../config/cloudinary')
 
 exports.createRestaurents = async (req,res,next)=>{
   try {
