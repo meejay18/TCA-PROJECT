@@ -154,3 +154,84 @@ exports.resendOtp = async (req, res, next) => {
     next(error)
   }
 }
+
+exports.loginUser = async (req, res, next) => {
+  const { email, password } = req.body
+  if (!email) {
+    return res.status(400).json({
+      message: 'Email required',
+    })
+  }
+  if (!password) {
+    return res.status(400).json({
+      message: 'password required',
+    })
+  }
+  try {
+    const user = await userModel.findOne({ email: email.toLowerCase() })
+    if (!user) {
+      return res.status(404).json({
+        message: 'User not found',
+      })
+    }
+
+    const checkPassword = await bcrypt.compare(password, user.password)
+    if (!checkPassword) {
+      return res.status(400).json({
+        message: 'Incorrect password',
+      })
+    }
+
+    const token = jwt.sign({ id: user._id, email: user.email }, process.env.JWT_SECRET, {
+      expiresIn: '10m',
+    })
+
+    res.status(500).json({
+      message: 'Login successfull',
+      token: token,
+    })
+
+    // a mail could be sent showing that the user has logged in at the current time
+  } catch (error) {
+    next(error)
+  }
+}
+
+exports.changePassword = async (req, res, next) => {
+  const { id } = req.user
+  const { oldPassword, newPassword, confirmPassword } = req.body
+
+  try {
+    const user = await userModel.findById(id)
+    if (!user) {
+      return res.status(404).json({
+        message: 'User not found',
+      })
+    }
+
+    const checkOldPassword = await bcrypt.compare(oldPassword, user.password)
+    if (!checkOldPassword) {
+      return res.status(400).json({
+        message: 'Oldpassword Incorrect',
+      })
+    }
+
+    if (newPassword !== confirmPassword) {
+      return res.status(400).json({
+        message: 'newPassword mismatch',
+      })
+    }
+
+    const salt = await bcrypt.genSalt(10)
+    const hashedPassword = await bcrypt.hash(newPassword, salt)
+
+    user.password = hashedPassword
+    await user.save()
+
+    return res.status(200).json({
+      message: 'Password changed successfully',
+    })
+  } catch (error) {
+    next(error)
+  }
+}

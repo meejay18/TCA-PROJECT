@@ -5,10 +5,10 @@ const app = express()
 app.use(express.json())
 
 const userRouter = require('./router/userRouter')
-const restaurentRouter = require('./router/restaurentsRouter')
+const restaurantRouter = require('./router/restaurantsRouter')
 
 app.use(userRouter)
-app.use(restaurentRouter)
+app.use(restaurantRouter)
 
 app.use((error,req, res, next) => {
   return res.status(error.status || 500).json(error.message || 'Something went wrong')
@@ -16,4 +16,4 @@ app.use((error,req, res, next) => {
 
 app.listen(PORT, () => {
   console.log(`My server is running on port: ${PORT}`)
-}) 
+})
