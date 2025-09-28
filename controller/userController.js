@@ -154,3 +154,35 @@ exports.resendOtp = async (req, res, next) => {
     next(error)
   }
 }
+
+exports.getAllUsers = async (req, res, next) => {
+try { 
+  const users = await userModel.find()
+  return res.status(200).json({
+    message: 'users actively found',
+    data: users
+  })
+  
+} catch (error) {
+  next (error) 
+}
+} 
+
+exports.getOneUser = async (req, res, next) => {
+  try {
+    const {id} = req.params
+    const user = await userModel.findById(id)
+    if (!user) {
+      return res.status(404).json({
+        message: "user not found"
+      })
+    }
+    res.status(200).json({
+      message: 'One User has been successfully retrieved'
+    })
+
+
+  } catch (error) {
+    next (error)
+  }
+}
