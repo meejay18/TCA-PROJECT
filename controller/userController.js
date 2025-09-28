@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken')
 const emailSender = require('../middleware/nodemailer')
 const signUpTemplate = require('../utils/emailTemplate')
+const { resendOtpTemplate } = require('../utils/emailTemplate')
 
 exports.signUp = async (req, res, next) => {
   const { firstName, lastName, phoneNumber, role, email, password } = req.body
@@ -18,19 +19,32 @@ exports.signUp = async (req, res, next) => {
     const salt = await bcrypt.genSalt(10)
     const hashedPassword = await bcrypt.hash(password, salt)
 
-    const newUser = new userModel({ firstName, lastName, phoneNumber, password: hashedPassword, role, email })
+    const otp = Math.round(Math.random() * 1e4)
+      .toString()
+      .padStart(4, '0')
+
+    const newUser = new userModel({
+      firstName,
+      lastName,
+      phoneNumber,
+      password: hashedPassword,
+      role,
+      email,
+      otp: otp,
+      otpExpiredAt: Date.now() + 1000 * 60,
+    })
     const savedUser = await newUser.save()
 
     const token = jwt.sign({ id: newUser.id, email: newUser.email }, process.env.JWT_SECRET, {
       expiresIn: '20mins',
     })
 
-    const link = `${req.protocol}://${req.get('host')}/users/verify/${token}`
+    // const link = `${req.protocol}://${req.get('host')}/users/verify/${token}`
 
     const emailOptions = {
       email: newUser.email,
       subject: 'Sign up successful',
-      html: signUpTemplate(link, newUser.firstName),
+      html: signUpTemplate(otp, newUser.firstName),
     }
 
     emailSender(emailOptions)
@@ -45,20 +59,40 @@ exports.signUp = async (req, res, next) => {
 }
 
 exports.verify = async (req, res, next) => {
-  const { token } = req.params
+  // const { token } = req.params
+  const { email, otp } = req.body
 
   try {
-    if (!token) {
-      return res.status(404).json({
-        message: 'token not found',
-      })
-    }
+    // if (!token) {
+    //   return res.status(404).json({
+    //     message: 'token not found',
+    //   })
+    // }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET)
-    const user = await userModel.findById(decoded.id)
+    // const decoded = jwt.verify(token, process.env.JWT_SECRET)
+    // const user = await userModel.findById(decoded.id)
+    // if (!user) {
+    //   return res.status(404).json({
+    //     message: 'User not found',
+    //   })
+    // }
+
+    const user = await userModel.findOne({ email: email.toLowerCase() })
     if (!user) {
       return res.status(404).json({
         message: 'User not found',
+      })
+    }
+
+    if (Date.now() > user.otpExpiredAt) {
+      return res.status(404).json({
+        message: 'Otp expired',
+      })
+    }
+
+    if (otp !== user.otp) {
+      return res.status(404).json({
+        message: 'Incorrect Otp',
       })
     }
 
@@ -68,18 +102,87 @@ exports.verify = async (req, res, next) => {
       })
     }
 
-    user.isVerified = true
+    Object.assign(user, {
+      isVerified: true,
+      otp: null,
+      otpExpiredAt: null,
+    })
     await user.save()
-    return res.status(404).json({
+    res.status(404).json({
       message: 'User verified Successfully',
       data: user,
     })
   } catch (error) {
-    if (error instanceof jwt.JsonWebTokenError) {
-      return res.status(500).json({
-        message: 'Session expired, please resend verification',
+    // if (error instanceof jwt.JsonWebTokenError) {
+    //   return res.status(500).json({
+    //     message: 'Session expired, please resend verification',
+    //   })
+    // }
+    next(error)
+  }
+}
+
+exports.resendOtp = async (req, res, next) => {
+  const { email } = req.body
+
+  try {
+    const user = await userModel.findOne({ email: email.toLowerCase() })
+    if (!user) {
+      return res.status(404).json({
+        message: 'User not found',
       })
     }
+
+    const newOtp = Math.floor(1000 + Math.random() * 9000).toString()
+    user.otp = newOtp
+    user.otpExpiredAt = Date.now() + 2 * 60 * 1000
+
+    await user.save()
+
+    const emailOptions = {
+      email: user.email,
+      subject: 'OTP Resent',
+      html: resendOtpTemplate(newOtp, user.firstName),
+    }
+
+    await emailSender(emailOptions)
+
+    res.status(200).json({
+      message: 'OTP resent successfully',
+    })
+  } catch (error) {
     next(error)
+  }
+}
+
+exports.getAllUsers = async (req, res, next) => {
+try { 
+  const users = await userModel.find()
+  return res.status(200).json({
+    message: 'users actively found',
+    data: users
+  })
+  
+} catch (error) {
+  next (error) 
+}
+} 
+
+exports.getOneUser = async (req, res, next) => {
+  try {
+    const {id} = req.params
+    const user = await userModel.findById(id)
+    if (!user) {
+      return res.status(404).json({
+        message: "user not found"
+      })
+    }
+    res.status(200).json({
+      message: 'One User has been successfully retrieved'
+    })
+
+
+  } catch (error) {
+    next (error)
   }
 }

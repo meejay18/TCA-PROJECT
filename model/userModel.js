@@ -32,8 +32,11 @@ const userSchema = new mongoose.Schema(
       default: 'user',
       enum: ['user', 'admin'],
     },
-    referralCode: {
+    otp: {
       type: String,
+    },
+    otpExpiredAt: {
+      type: Number,
     },
   },
   { timestamps: true }
