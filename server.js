@@ -1,4 +1,4 @@
-const express = require('express')
+const express = require("express")
 require('./config/database')
 const PORT = process.env.PORT || 7789
 const app = express()
@@ -10,7 +10,7 @@ const restaurentRouter = require('./router/restaurentsRouter')
 app.use(userRouter)
 app.use(restaurentRouter)
 
-app.use((error, req, res, next) => {
+app.use((error,req, res, next) => {
   return res.status(error.status || 500).json(error.message || 'Something went wrong')
 })
 
