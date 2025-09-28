@@ -1,6 +1,6 @@
 const mongoose = require('mongoose')
 
-const foodSchema = new mongoose.Schema({
+const itemsSchema = new mongoose.Schema({
   
   Name:{
     type:String,
@@ -23,8 +23,13 @@ const foodSchema = new mongoose.Schema({
       type:String,
       required:true
     }
+  },
+  categorieId:{
+     type:mongoose.SchemaTypes.ObjectId,
+     ref:'categories',
+     required:true
   }
 }, {timestamps:true})
-const foodModel = mongoose.model ('food', foodSchema)
+const itemsModel = mongoose.model ('items', itemsSchema)
 
-module.exports = foodModel
+module.exports = itemsModel
