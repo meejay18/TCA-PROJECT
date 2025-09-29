@@ -2,58 +2,62 @@ const restaurantsModel = require('../model/restaurantsModel')
 const cloudinary = require('../config/cloudinary')
 const fs = require('fs')
 exports.createRestaurants = async (req, res, next) => {
+  const files = req.files
+  const { name, opening, closing, description, location } = req.body
   try {
-    const files = req.files
-    const { name, opening, closing, description } = req.body
-    const RestaurantsExists = await restaurantsModel.findOne({ name: name.toLowerCase() })
-    if (RestaurantsExists) {
-      if (files?.logo) {
-        fs.unlinkSync(files.logo[0].path)
-      }
+    const restaurantsExists = await restaurantsModel.findOne({ name: name.toLowerCase() })
+
+    if (restaurantsExists) {
       return res.status(400).json({
-        message: 'Restaurents Already exists',
+        message: 'Restaurants Already exists',
       })
     }
 
-    //   upload images pictures  to  cloudinary
+    let restaurantLogo = null
+    if (files?.logo) {
+      const img = files.logo[0]
+      const imgPath = img.path
 
-    let profilePicture = null
-    if (files?.profilePicture) {
-      const profileimg =  files.profilePicture[0]
-      const profileimgResoure  =  await cloudinary.uploader.upload(profileimg.path)
-      profilePicture = {
-        url:profileimgResoure.secure_url,
-        publicId:profileimgResoure.public_id
+      const imageResource = await cloudinary.uploader.upload(imgPath)
+
+      restaurantLogo = {
+        url: imageResource.secure_url,
+        publicId: imageResource.public_id,
       }
-      fs.unlinkSync(profileimg.path)
+
+      fs.unlinkSync(imgPath)
     }
 
-        let pictureLogo = null
-    if (files?.pictureLogo) {
-      const profilelogo =  files.profilePicture[0]
-      const profilelogoResoure  =  await cloudinary.uploader.upload(profilelogo.path)
-      profilePicture = {
-        url:profilelogoResoure.secure_url,
-        publicId:profilelogoResoure.public_id
+    let restaurantImage = null
+
+    if (files.restaurantImage) {
+      const img = files.restaurantImage[0]
+
+      const imgPath = img.path
+
+      const imageResource = await cloudinary.uploader.upload(imgPath)
+
+      restaurantImage = {
+        url: imageResource.secure_url,
+        publicId: imageResource.public_id,
       }
-      fs.unlinkSync(profilelogo.path)
+      fs.unlinkSync(imgPath)
     }
 
-  const data = {
-    name:name.toLowerCase(),
-    opening,
-    closing,
-    description,
-    restaurantImage:profilePicture,
-     restaurantLogo:pictureLogo 
-  }
-    const restaurant = new userModel(data)
-    const savedrestarant = await restaurant.save()
-
+    const restaurants = new restaurantsModel({
+      name: name.toLowerCase(),
+      opening,
+      closing,
+      description,
+      location,
+      logo: restaurantLogo,
+      restaurantImage: restaurantImage,
+    })
+    await restaurants.save()
 
     res.status(201).json({
       message: 'Restaurents successfully created',
-      data: savedrestarant,
+      data: restaurants,
     })
   } catch (error) {
     next(error)

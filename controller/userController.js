@@ -3,7 +3,7 @@ const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken')
 const emailSender = require('../middleware/nodemailer')
 const signUpTemplate = require('../utils/emailTemplate')
-const { resendOtpTemplate } = require('../utils/emailTemplate')
+const { resendOtpTemplate, forgotPasswordTemplate } = require('../utils/emailTemplate')
 
 exports.signUp = async (req, res, next) => {
   const { firstName, lastName, phoneNumber, role, email, password } = req.body
@@ -183,7 +183,7 @@ exports.loginUser = async (req, res, next) => {
     }
 
     const token = jwt.sign({ id: user._id, email: user.email }, process.env.JWT_SECRET, {
-      expiresIn: '10m',
+      expiresIn: '1hr',
     })
 
     res.status(500).json({
@@ -230,6 +230,79 @@ exports.changePassword = async (req, res, next) => {
 
     return res.status(200).json({
       message: 'Password changed successfully',
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+exports.forgotPassword = async (req, res, next) => {
+  const { email } = req.body
+  try {
+    const user = await userModel.findOne({ email: email.toLowerCase() })
+    if (!user) {
+      return res.status(404).json({
+        message: 'User not found',
+      })
+    }
+
+    const token = jwt.sign({ id: user._id, email: user.email }, process.env.JWT_SECRET, { expiresIn: '20m' })
+
+    const link = `${req.protocol}://${req.get('host')}/users/reset/password/${token}`
+
+    const emailOptions = {
+      email: user.email,
+      subject: 'Reset password',
+      html: forgotPasswordTemplate(link, user.firstName),
+    }
+
+    emailSender(emailOptions)
+
+    return res.status(200).json({
+      message: 'forgot password request sent',
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+exports.resetPassword = async (req, res, next) => {
+  const { token } = req.params
+  const { newPassword, confirmPassword } = req.body
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET)
+
+    const user = await userModel.findById(decoded.id)
+    if (!user) {
+      return res.status(404).json({
+        message: 'User not found',
+      })
+    }
+
+    if (newPassword !== confirmPassword) {
+      return res.status(400).json({
+        message: 'Password mismatch',
+      })
+    }
+    const salt = await bcrypt.genSalt(10)
+    const hashedPassword = await bcrypt.hash(newPassword, salt)
+
+    const tokenExpiry = Date.now() + 5 * 60 * 1000
+
+    if (Date.now() > tokenExpiry) {
+      return res.status(400).json({
+        message: 'Password expired, resend a password',
+      })
+    }
+
+    user.password = hashedPassword
+    user.resetPasswordExpiriedAt = tokenExpiry
+
+    await user.save()
+
+    return res.status(404).json({
+      message: 'Password reset successfully',
     })
   } catch (error) {
     next(error)

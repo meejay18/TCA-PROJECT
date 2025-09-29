@@ -7,11 +7,11 @@ const restaurantsSchema = new mongoose.Schema(
       required: true,
     },
     opening: {
-      type: Date,
+      type: String,
       required: true,
     },
     closing: {
-      type: Date,
+      type: String,
       required: true,
     },
     restaurantLogo: {
@@ -34,15 +34,27 @@ const restaurantsSchema = new mongoose.Schema(
         required: true,
       },
     },
-    description: {
+    restaurantImage: {
+      url: {
+        type: String,
+        required: true,
+      },
+      publicId: {
+        type: String,
+        required: true,
+      },
+    },
+    location: {
       type: String,
       required: true,
     },
-     categories:[{
-         type:mongoose.SchemaTypes.ObjectId,
-         ref:'categories',
-         required:true
-      }]
+    categories: [
+      {
+        type: mongoose.SchemaTypes.ObjectId,
+        ref: 'categories',
+        required: true,
+      },
+    ],
   },
   { timestamps: true }
 )

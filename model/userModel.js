@@ -18,6 +18,10 @@ const userSchema = new mongoose.Schema(
     password: {
       type: String,
     },
+
+    resetPasswordExpiriedAt: {
+      type: String,
+    },
     phoneNumber: {
       type: String,
       required: true,
