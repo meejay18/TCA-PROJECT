@@ -2,7 +2,7 @@ const mongoose = require('mongoose')
 
 const itemsSchema = new mongoose.Schema({
   
-  name:{
+  Name:{
     type:String,
     required:true
   },
@@ -24,7 +24,7 @@ const itemsSchema = new mongoose.Schema({
       required:true
     }
   },
-  categoryId:{
+  categorieId:{
      type:mongoose.SchemaTypes.ObjectId,
      ref:'categories',
      required:true

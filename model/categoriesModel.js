@@ -1,7 +1,7 @@
 const mongoose = require('mongoose')
 
 const categoriesSchema = new mongoose.Schema({
-  name:{
+  Name:{
     type:String,
     required:true
   },

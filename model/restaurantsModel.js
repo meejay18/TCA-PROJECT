@@ -2,29 +2,19 @@ const mongoose = require('mongoose')
 
 const restaurantsSchema = new mongoose.Schema(
   {
-    name: {
+    Name: {
       type: String,
       required: true,
     },
-    opening: {
+    Opening: {
       type: Date,
       required: true,
     },
-    closing: {
+    Closing: {
       type: Date,
       required: true,
     },
-    restaurantLogo: {
-      url: {
-        type: String,
-        required: true,
-      },
-      publicId: {
-        type: String,
-        required: true,
-      },
-    },
-    restaurantImage: {
+    logo: {
       url: {
         type: String,
         required: true,
@@ -38,7 +28,7 @@ const restaurantsSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-     categories:[{
+     categorieId:[{
          type:mongoose.SchemaTypes.ObjectId,
          ref:'categories',
          required:true
