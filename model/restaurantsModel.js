@@ -14,7 +14,17 @@ const restaurantsSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-    logo: {
+    restaurantLogo: {
+      url: {
+        type: String,
+        required: true,
+      },
+      publicId: {
+        type: String,
+        required: true,
+      },
+    },
+    restaurantImage: {
       url: {
         type: String,
         required: true,

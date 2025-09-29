@@ -8,8 +8,8 @@ const restaurantUpload = upload.fields([
   { name: 'restaurantImage', maxCount: 1 },
 ])
 
-router.post('/Restaurants', authentication, restaurantUpload, createRestaurants)
-router.get('/Restaurants', getAll)
-router.get('/Restaurant/:id', getOne)
+router.post('/restaurants', authentication, restaurantUpload, createRestaurants)
+router.get('/restaurants', getAll)
+router.get('/restaurant/:id', getOne)
 
 module.exports = router

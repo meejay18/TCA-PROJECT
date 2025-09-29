@@ -1,7 +1,6 @@
 const restaurantsModel = require('../model/restaurantsModel')
 const cloudinary = require('../config/cloudinary')
 const fs = require('fs')
-
 exports.createRestaurants = async (req, res, next) => {
   const files = req.files
   const { name, opening, closing, description, location } = req.body
