@@ -43,8 +43,8 @@ const emailSender = async (options) => {
       port: 587,
       secure: false, // true for 465, false for 587
       auth: {
-        user: process.env.BREVO_APP_USER, // your verified email
-        pass: process.env.BREVO_PASSWORD, // app password for Gmail
+        user: process.env.BREVO_USER, // your verified email
+        pass: process.env.BREVO_APP_KEY, // app password for Gmail
       },
     })
 
