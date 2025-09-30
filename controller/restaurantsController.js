@@ -63,7 +63,7 @@ exports.createRestaurants = async (req, res, next) => {
     next(error)
   }
 }
-exports.getAll = async (req, res, next) => {
+exports.getAllRestaurants = async (req, res, next) => {
   try {
     const Restaurants = await restaurantsModel.find()
 
@@ -75,7 +75,7 @@ exports.getAll = async (req, res, next) => {
     next(error)
   }
 }
-exports.getOne = async (req, res, next) => {
+exports.getOneRestaurant = async (req, res, next) => {
   try {
     const { id } = req.params
     const Restaurant = await restaurantsModel.findById(id)
@@ -87,6 +87,23 @@ exports.getOne = async (req, res, next) => {
     res.status(200).json({
       message: 'Restaurant found',
       data: Restaurant,
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+exports.deleteRestaurant = async (req, res, next) => {
+  try {
+    const { id } = req.params
+    const restaurant = await restaurantsModel.findByIdAndDelete(id)
+    if (!restaurant) {
+      res.status(404).json({
+        message: 'Restaurant not found',
+      })
+    }
+    res.status(200).json({
+      message: 'Restaurant deleted',
+      data: restaurant,
     })
   } catch (error) {
     next(error)

@@ -1,5 +1,11 @@
 const router = require('express').Router()
-const { getAll, getOne, createRestaurants } = require('../controller/restaurantsController')
+const {
+  createRestaurants,
+  getAllRestaurants,
+  getOneRestaurant,
+  deleteRestaurant,
+} = require('../controller/restaurantsController')
+const admin = require('../middleware/adminMiddleware')
 const { authentication } = require('../middleware/authMiddleware')
 const upload = require('../middleware/multer')
 
@@ -8,8 +14,9 @@ const restaurantUpload = upload.fields([
   { name: 'restaurantImage', maxCount: 1 },
 ])
 
-router.post('/restaurants', authentication, restaurantUpload, createRestaurants)
-router.get('/restaurants', getAll)
-router.get('/restaurant/:id', getOne)
+router.post('/restaurants', authentication, admin, restaurantUpload, createRestaurants)
+router.get('/restaurants', getAllRestaurants)
+router.get('/restaurant/:id', getOneRestaurant)
+router.delete('/restaurant/:id', deleteRestaurant)
 
 module.exports = router
