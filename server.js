@@ -1,6 +1,6 @@
 const express = require('express')
 require('./config/database')
-// const PORT = process.env.PORT || 7789
+const PORT = process.env.PORT || 7789
 const app = express()
 const cors = require('cors')
 app.use(
@@ -30,8 +30,8 @@ app.get('/', (req, res) => {
   })
 })
 
-// app.listen(PORT, () => {
-//   console.log(`My server is running on port: ${PORT}`)
-// })
+app.listen(PORT, () => {
+  console.log(`My server is running on port: ${PORT}`)
+})
 
-module.exports = app
+// module.exports = app
