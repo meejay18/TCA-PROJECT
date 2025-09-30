@@ -4,6 +4,11 @@ const userModel = require('../model/userModel')
 exports.authentication = async (req, res, next) => {
   try {
     const auth = req.headers.authorization
+    if (!auth) {
+      return res.status(404).json({
+        message: 'Auth missing',
+      })
+    }
 
     const token = auth.split(' ')[1]
 

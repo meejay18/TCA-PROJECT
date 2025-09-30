@@ -2,8 +2,7 @@ const userModel = require('../model/userModel')
 const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken')
 const emailSender = require('../middleware/nodemailer')
-const signUpTemplate = require('../utils/emailTemplate')
-const { resendOtpTemplate, forgotPasswordTemplate } = require('../utils/emailTemplate')
+const { signUpTemplate, resendOtpTemplate, forgotPasswordTemplate } = require('../utils/emailTemplate')
 
 exports.signUp = async (req, res, next) => {
   const { firstName, lastName, phoneNumber, role, email, password } = req.body
@@ -182,11 +181,11 @@ exports.loginUser = async (req, res, next) => {
       })
     }
 
-    const token = jwt.sign({ id: user._id, email: user.email }, process.env.JWT_SECRET, {
+    const token = jwt.sign({ id: user._id, email: user.email, role: user.role }, process.env.JWT_SECRET, {
       expiresIn: '1hr',
     })
 
-    res.status(500).json({
+    res.status(200).json({
       message: 'Login successfull',
       token: token,
     })
