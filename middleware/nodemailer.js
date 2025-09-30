@@ -38,13 +38,13 @@ const emailSender = async (options) => {
   try {
     // Create transporter
     const transporter = nodemailer.createTransport({
-      service: process.env.EMAIL_SERVICE, // e.g., "Gmail"
+      service: process.env.BREVO_SMTP_SERVER, // e.g., "Gmail"
       host: process.env.MAIL_HOST, // e.g., "smtp.gmail.com"
       port: 587,
       secure: false, // true for 465, false for 587
       auth: {
-        user: process.env.APP_USER, // your verified email
-        pass: process.env.APP_PASSWORD, // app password for Gmail
+        user: process.env.BREVO_USER, // your verified email
+        pass: process.env.BREVO_APP_KEY, // app password for Gmail
       },
     })
 
