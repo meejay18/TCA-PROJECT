@@ -1,8 +1,11 @@
 const categoriesModel = require('../model/categoriesModel')
 const itemsModel = require('../model/itemsModel')
+const cloudinary = require('../config/cloudinary')
+const fs = require('fs')
 
-exports.createItems = async (req, res) => {
+exports.createItems = async (req, res, next) => {
   const { name, description, price, categoryId } = req.body
+  const file = req.file
 
   try {
     const checkItem = await itemsModel.findOne({ name: name.toLowerCase() })
@@ -20,7 +23,14 @@ exports.createItems = async (req, res) => {
       })
     }
 
-    const newItem = new itemsModel({ name, description, price, categoryId })
+    const imageResource = await cloudinary.uploader.upload(file.path)
+    const itemImage = {
+      url: imageResource.secure_url,
+      publicId: imageResource.public_id,
+    }
+    fs.unlinkSync(file.path)
+
+    const newItem = new itemsModel({ name, description, price, image: itemImage, categoryId })
     const savedItem = await newItem.save()
 
     return res.status(201).json({
