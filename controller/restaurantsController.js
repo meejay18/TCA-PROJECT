@@ -109,3 +109,10 @@ exports.deleteRestaurant = async (req, res, next) => {
     next(error)
   }
 }
+
+exports.updateRestaurant = async (req, res, next) => {
+  try {
+  } catch (error) {
+    next(error)
+  }
+}

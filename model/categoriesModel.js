@@ -7,6 +7,12 @@ const categoriesSchema = new mongoose.Schema(
       required: true,
       unique: true,
     },
+    restaurant: {
+      type: mongoose.SchemaTypes.ObjectId,
+      required: true,
+      ref: "restaurants"
+    
+    },
   },
   { timestamps: true }
 )

@@ -79,23 +79,28 @@ exports.deleteCategory = async (req, res, next) => {
     next(error)
   }
 }
-exports.updateCategory = async (req,res,next) =>{
-
+exports.updateCategory = async (req, res, next) => {
   try {
-    const {categoryId} = req.params;
-    const {name} =  req.body
-    const category =  await categoriesModel.findById(categoryId);
+    const { categoryId } = req.params
+    const { name, restaurant } = req.body
+    const category = await categoriesModel.findById(categoryId)
     if (!category) {
       return res.status(404).json({
-        message:'category not found'
+        message: 'category not found',
       })
     }
-   
-    const updatedCategory  = await categoriesModel.findByIdAndUpdate(categoryId,name,{new:true});
+
+    const updatedCategory = await categoriesModel.findByIdAndUpdate(
+      categoryId,
+      { restaurant, name },
+      {
+        new: true,
+      }
+    )
 
     res.status(200).json({
-      message:'Update category successfully',
-      data:updatedCategory
+      message: 'successfully Updated category ',
+      data: updatedCategory,
     })
   } catch (error) {
     next(error)
