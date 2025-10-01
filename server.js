@@ -3,6 +3,7 @@ require('./config/database')
 const PORT = process.env.PORT || 7789
 const app = express()
 app.use(express.json())
+require('dotenv').config({ path: __dirname + '/.env' });
 
 const userRouter = require('./router/userRouter')
 const restaurentRouter = require('./router/restaurentsRouter')
