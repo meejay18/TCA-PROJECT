@@ -10,6 +10,10 @@ const restaurantsSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    description: {
+      type: String,
+      required: true,
+    },
     closing: {
       type: String,
       required: true,
@@ -34,16 +38,7 @@ const restaurantsSchema = new mongoose.Schema(
         required: true,
       },
     },
-    restaurantImage: {
-      url: {
-        type: String,
-        required: true,
-      },
-      publicId: {
-        type: String,
-        required: true,
-      },
-    },
+
     location: {
       type: String,
       required: true,
@@ -52,7 +47,6 @@ const restaurantsSchema = new mongoose.Schema(
       {
         type: mongoose.SchemaTypes.ObjectId,
         ref: 'categories',
-        required: true,
       },
     ],
   },

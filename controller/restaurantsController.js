@@ -50,14 +50,14 @@ exports.createRestaurants = async (req, res, next) => {
       closing,
       description,
       location,
-      logo: restaurantLogo,
+      restaurantLogo: restaurantLogo,
       restaurantImage: restaurantImage,
     })
-    await restaurants.save()
+    const newRestaurant = await restaurants.save()
 
     res.status(201).json({
       message: 'Restaurents successfully created',
-      data: restaurants,
+      data: newRestaurant,
     })
   } catch (error) {
     next(error)

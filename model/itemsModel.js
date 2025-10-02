@@ -29,6 +29,11 @@ const itemsSchema = new mongoose.Schema(
       ref: 'categories',
       required: true,
     },
+    restaurantId: {
+      type: mongoose.SchemaTypes.ObjectId,
+      ref: 'restaurants',
+      required: true,
+    },
   },
   { timestamps: true }
 )
