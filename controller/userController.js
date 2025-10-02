@@ -34,9 +34,9 @@ exports.signUp = async (req, res, next) => {
     })
     const savedUser = await newUser.save()
 
-    const token = jwt.sign({ id: newUser.id, email: newUser.email }, process.env.JWT_SECRET, {
-      expiresIn: '20mins',
-    })
+    // const token = jwt.sign({ id: newUser.id, email: newUser.email }, process.env.JWT_SECRET, {
+    //   expiresIn: '20mins',
+    // })
 
     // const link = `${req.protocol}://${req.get('host')}/users/verify/${token}`
 

@@ -1,17 +1,10 @@
 const categoriesModel = require('../model/categoriesModel')
+const restaurantsModel = require('../model/restaurantsModel')
 
 exports.createCategory = async (req, res, next) => {
-  const { name } = req.body
+  const { name, restaurant } = req.body
   try {
-    const category = await categoriesModel.findOne({ name: name.toLowerCase() })
-
-    if (category) {
-      return res.status(400).json({
-        message: 'Category already exists',
-      })
-    }
-
-    const newCategory = new categoriesModel({ name: name.toLowerCase() })
+    const newCategory = new categoriesModel({ name: name.toLowerCase(), restaurant })
     const savedCategory = await newCategory.save()
 
     return res.status(201).json({
@@ -101,6 +94,26 @@ exports.updateCategory = async (req, res, next) => {
     res.status(200).json({
       message: 'successfully Updated category ',
       data: updatedCategory,
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+exports.getAllCategoriesInRestaurants = async (req, res, next) => {
+  try {
+    const { restaurantId } = req.params
+
+    const categories = await categoriesModel.find({ restaurant: restaurantId })
+
+    if (categories.length === 0) {
+      return res.status(404).json({
+        message: 'No Categories found for this restauarant',
+      })
+    }
+
+    return res.status(200).json({
+      message: 'Categories found',
+      data: categories,
     })
   } catch (error) {
     next(error)
