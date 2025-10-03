@@ -10,11 +10,13 @@ const userRouter = require('./router/userRouter')
 const restaurantRouter = require('./router/restaurantsRouter')
 const categoryRouter = require('./router/categoryRouter')
 const itemRouter = require('./router/itemRouter')
+const transactionRouter = require('./router/transactionRouter')
 
 app.use(userRouter)
 app.use(restaurantRouter)
 app.use(categoryRouter)
 app.use(itemRouter)
+app.use(transactionRouter)
 
 app.use((error, req, res, next) => {
   return res.status(error.status || 500).json(error.message || 'Something went wrong')
