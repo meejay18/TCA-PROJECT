@@ -23,10 +23,9 @@ const emailSender = async (options) => {
   }
 }
 
-// module.exports =
-
 module.exports = emailSender
 
+// module.exports =
 // const nodemailer = require('nodemailer')
 
 // const emailSender = async (options) => {
