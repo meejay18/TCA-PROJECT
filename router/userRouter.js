@@ -12,7 +12,7 @@ const { authentication } = require('../middleware/authMiddleware')
 const router = express.Router()
 
 router.post('/users', signUp)
-router.post('/users/verify', verify)
+router.post('/users/verify/:token', verify)
 router.post('/users/resendOtp', resendOtp)
 router.post('/users/login', loginUser)
 router.post('/users/changePassword', authentication, changePassword)
