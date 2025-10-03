@@ -107,7 +107,7 @@ exports.verify = async (req, res, next) => {
       otpExpiredAt: null,
     })
     await user.save()
-    res.status(404).json({
+    res.status(200).json({
       message: 'User verified Successfully',
       data: user,
     })
